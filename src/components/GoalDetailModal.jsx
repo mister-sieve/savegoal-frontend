@@ -10,7 +10,7 @@ import {
   getRemainingAmount,
   getSavingPace,
 } from '../utils/goalStatus';
-import { formatCurrency } from '../utils/currency';
+import { formatCurrency, roundMoney } from '../utils/currency';
 import { formatDate, getDaysRemaining } from '../utils/date';
 import { sortTransactions } from '../utils/sortGoals';
 import CircularProgress from './CircularProgress';
@@ -19,29 +19,24 @@ import DepositWithdrawModal from './DepositWithdrawModal';
 import RecordSortDropdown from './RecordSortDropdown';
 import { fireGoalCompletedConfetti } from '../utils/confetti';
 
-const PACE_ITEMS = [
-  { key: 'perDay', label: 'Daily' },
-  { key: 'perWeek', label: 'Weekly' },
-  { key: 'perMonth', label: 'Monthly' },
-];
+const PACE_KEYS = ['perDay', 'perWeek', 'perMonth'];
 
-function formatTargetDate(dateStr) {
+function formatTargetDate(dateStr, isEnglish) {
   if (!dateStr) return '';
   const d = new Date(dateStr);
-  return d.toLocaleDateString('en-US', {
+  return d.toLocaleDateString(isEnglish ? 'en-US' : 'km-KH', {
     day: '2-digit',
     month: 'short',
     year: 'numeric',
   });
 }
 
-function formatCountdown(days) {
+function formatCountdown(days, labels) {
   if (days === null) return '';
-  if (days < 0) return `${Math.abs(days)} Days Overdue`;
+  if (days < 0) return labels.overdue(Math.abs(days));
   const months = Math.floor(days / 30);
-  const remDays = days % 30;
-  if (months > 0) return `${months} Months ${remDays} Days To Go`;
-  return `${days} Days To Go`;
+  if (months > 0) return labels.monthsToGo(months, days % 30);
+  return labels.daysToGo(days);
 }
 
 function GoalDetailModal({ goalId, onClose }) {
@@ -73,13 +68,6 @@ function GoalDetailModal({ goalId, onClose }) {
     ? { perDay: 0, perWeek: 0, perMonth: 0 }
     : getSavingPace(goal);
 
-  const noTargetLabel = isEnglish
-    ? 'No target date'
-    : 'មិនទាន់កំណត់កាលបរិច្ឆេទ';
-  const setTargetHint = isEnglish
-    ? 'Edit the goal to set a target date'
-    : 'កែ Goal ដើម្បីកំណត់កាលបរិច្ឆេទគោលដៅ';
-
   const handleSaveEdit = (formData) => {
     editGoal(goal.id, formData);
     showToast(t.toast.goalUpdated, 'success');
@@ -90,7 +78,8 @@ function GoalDetailModal({ goalId, onClose }) {
     const wasCompletedBefore = isGoalCompleted(goal);
     depositToGoal(goal.id, amount, note);
     showToast(t.toast.deposited(`${amount} ${goal.currency}`), 'success');
-    const willBeCompleted = goal.currentAmount + amount >= goal.targetAmount;
+    const willBeCompleted =
+      roundMoney(goal.currentAmount + amount) >= goal.targetAmount;
     if (!wasCompletedBefore && willBeCompleted) {
       setTimeout(() => fireGoalCompletedConfetti(), 200);
     }
@@ -152,7 +141,7 @@ function GoalDetailModal({ goalId, onClose }) {
                   : 'border-transparent text-slate-400'
               }`}
             >
-              GOAL
+              {t.detail.tabGoal}
             </button>
             <button
               type="button"
@@ -163,7 +152,7 @@ function GoalDetailModal({ goalId, onClose }) {
                   : 'border-transparent text-slate-400'
               }`}
             >
-              RECORDS
+              {t.detail.tabRecords}
             </button>
           </div>
         </div>
@@ -181,7 +170,7 @@ function GoalDetailModal({ goalId, onClose }) {
               </div>
 
               <p className="mt-3 text-center text-sm uppercase tracking-wide text-slate-500 dark:text-slate-400">
-                Saved
+                {t.detail.saved}
               </p>
               <p className="text-center text-3xl font-medium text-slate-800 dark:text-slate-100">
                 {formatCurrency(goal.currentAmount, goal.currency)}
@@ -190,7 +179,7 @@ function GoalDetailModal({ goalId, onClose }) {
               <div className="mt-6 grid grid-cols-2 text-center">
                 <div>
                   <p className="text-xs uppercase tracking-wide text-slate-500 dark:text-slate-400">
-                    Remaining
+                    {t.detail.remaining}
                   </p>
                   <p className="text-xl font-medium text-slate-800 dark:text-slate-100">
                     {formatCurrency(remaining, goal.currency)}
@@ -198,13 +187,19 @@ function GoalDetailModal({ goalId, onClose }) {
                 </div>
                 <div>
                   <p className="text-xs uppercase tracking-wide text-slate-500 dark:text-slate-400">
-                    Goal
+                    {t.detail.goal}
                   </p>
                   <p className="text-xl font-medium text-slate-800 dark:text-slate-100">
                     {formatCurrency(goal.targetAmount, goal.currency)}
                   </p>
                 </div>
               </div>
+
+              {goal.note && (
+                <p className="mt-5 break-words text-center text-sm text-slate-600 dark:text-slate-300">
+                  {goal.note}
+                </p>
+              )}
             </div>
 
             {/* ===== ប៊ូតុង Add saving ត្រួតលើបន្ទាត់ចែក ===== */}
@@ -216,7 +211,7 @@ function GoalDetailModal({ goalId, onClose }) {
                   className="flex items-center gap-3 rounded-full bg-white px-7 py-3 text-base font-medium text-slate-800 shadow-lg hover:bg-slate-50 dark:bg-slate-700 dark:text-slate-100"
                 >
                   <Plus className="h-5 w-5 text-indigo-600" />
-                  Add saving
+                  {t.detail.addSaving}
                 </button>
               </div>
             </div>
@@ -231,8 +226,10 @@ function GoalDetailModal({ goalId, onClose }) {
                 }`}
               >
                 {goal.deadline
-                  ? `Target on ${formatTargetDate(goal.deadline)}`
-                  : noTargetLabel}
+                  ? t.detail.targetOn(
+                      formatTargetDate(goal.deadline, isEnglish)
+                    )
+                  : t.detail.noTarget}
               </span>
 
               {completed ? (
@@ -247,19 +244,21 @@ function GoalDetailModal({ goalId, onClose }) {
                       : 'text-amber-400'
                   }`}
                 >
-                  {formatCountdown(daysRemaining)}
+                  {formatCountdown(daysRemaining, t.detail)}
                 </p>
               ) : (
-                <p className="mt-2 text-sm text-slate-400">{setTargetHint}</p>
+                <p className="mt-2 text-sm text-slate-400">
+                  {t.detail.setTargetHint}
+                </p>
               )}
 
               <div className="mt-4 grid grid-cols-3 text-sm">
-                {PACE_ITEMS.map((item) => (
-                  <div key={item.key}>
-                    <p className="text-slate-400">{item.label}</p>
+                {PACE_KEYS.map((key) => (
+                  <div key={key}>
+                    <p className="text-slate-400">{t.detail[key]}</p>
                     <p className="text-base">
                       {paceValues
-                        ? formatCurrency(paceValues[item.key], goal.currency)
+                        ? formatCurrency(paceValues[key], goal.currency)
                         : '—'}
                     </p>
                   </div>
@@ -271,10 +270,7 @@ function GoalDetailModal({ goalId, onClose }) {
           <>
             {/* ===== Records ===== */}
             <div className="flex-1 overflow-y-auto bg-white px-4 py-4 dark:bg-slate-800">
-              <RecordSortDropdown
-                value={recordSort}
-                onChange={setRecordSort}
-              />
+              <RecordSortDropdown value={recordSort} onChange={setRecordSort} />
 
               {sortedTransactions.length === 0 ? (
                 <div className="flex flex-col items-center justify-center py-16 text-center">
@@ -288,13 +284,20 @@ function GoalDetailModal({ goalId, onClose }) {
                   {sortedTransactions.map((tx) => (
                     <li
                       key={tx.id}
-                      className="flex items-center justify-between rounded-lg bg-slate-50 px-4 py-3 dark:bg-slate-700/50"
+                      className="flex items-center justify-between gap-3 rounded-lg bg-slate-50 px-4 py-3 dark:bg-slate-700/50"
                     >
-                      <span className="text-sm text-slate-700 dark:text-slate-200">
-                        {formatDate(tx.date)}
-                      </span>
+                      <div className="min-w-0">
+                        <p className="text-sm text-slate-700 dark:text-slate-200">
+                          {formatDate(tx.date)}
+                        </p>
+                        {tx.note && (
+                          <p className="break-words text-xs text-slate-500 dark:text-slate-400">
+                            {tx.note}
+                          </p>
+                        )}
+                      </div>
                       <span
-                        className={`text-sm font-medium ${
+                        className={`shrink-0 text-sm font-medium ${
                           tx.type === 'deposit'
                             ? 'text-green-600 dark:text-green-400'
                             : 'text-red-600 dark:text-red-400'

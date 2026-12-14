@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { CATEGORIES, CURRENCIES } from '../constants/categories';
-import { CURRENCY_SYMBOLS } from '../utils/currency';
+import { CURRENCY_SYMBOLS, convertAmount } from '../utils/currency';
+import { getTodayString } from '../utils/date';
 import { useLanguage } from '../context/LanguageContext';
 import { useGoals } from '../context/GoalContext';
 import { useToast } from '../context/ToastContext';
@@ -27,8 +28,26 @@ function GoalFormModal({ initialData, onSave, onClose }) {
     initialData?.category || CATEGORIES[0].id
   );
   const [currency, setCurrency] = useState(initialData?.currency || 'USD');
+  const [conversion, setConversion] = useState(null);
   const [errors, setErrors] = useState({});
   const [confirmTrash, setConfirmTrash] = useState(false);
+
+  // ពេលកែ Goal ចាស់ ប្តូររូបិយប័ណ្ណត្រូវបម្លែងចំនួនគោលដៅតាម
+  const handleCurrencyChange = (next) => {
+    if (next === currency) return;
+    setCurrency(next);
+    if (!isEditing || !targetAmount) return;
+
+    // ប្តូរត្រឡប់វិញដោយមិនបានកែលេខ យកតម្លៃដើមមកវិញ (កុំឱ្យបាត់ដោយការបង្គត់)
+    if (conversion?.from === next && conversion.result === targetAmount) {
+      setTargetAmount(conversion.amount);
+      setConversion(null);
+      return;
+    }
+    const result = convertAmount(targetAmount, currency, next);
+    setConversion({ from: currency, amount: targetAmount, result });
+    setTargetAmount(result);
+  };
 
   const validate = () => {
     const newErrors = {};
@@ -42,11 +61,10 @@ function GoalFormModal({ initialData, onSave, onClose }) {
       newErrors.targetAmount = t.goalForm.errors.amount;
     }
 
-    if (deadline) {
-      const today = new Date().toISOString().split('T')[0];
-      if (deadline < today) {
-        newErrors.deadline = t.goalForm.errors.deadline;
-      }
+    // Goal ហួសកាលកំណត់នៅតែកែបាន ដរាបណាមិនប្តូរ deadline
+    const deadlineChanged = deadline !== (initialData?.deadline || '');
+    if (deadline && deadlineChanged && deadline < getTodayString()) {
+      newErrors.deadline = t.goalForm.errors.deadline;
     }
 
     setErrors(newErrors);
@@ -154,7 +172,7 @@ function GoalFormModal({ initialData, onSave, onClose }) {
                     <button
                       key={c}
                       type="button"
-                      onClick={() => setCurrency(c)}
+                      onClick={() => handleCurrencyChange(c)}
                       className={`rounded-md border px-4 py-2 text-sm font-medium ${
                         active
                           ? 'border-slate-400 bg-slate-200 text-cyan-800 dark:border-slate-500 dark:bg-slate-700 dark:text-cyan-300'
