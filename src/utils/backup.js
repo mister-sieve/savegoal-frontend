@@ -1,4 +1,29 @@
+import { roundMoney } from './currency';
 import { isImageDataUrl } from './image';
+
+export function isValidGoal(g) {
+  return Boolean(
+    g &&
+    typeof g.id === 'string' &&
+    typeof g.name === 'string' &&
+    typeof g.targetAmount === 'number' &&
+    typeof g.currentAmount === 'number'
+  );
+}
+
+export function normalizeGoal(g) {
+  return {
+    ...g,
+    currentAmount: roundMoney(g.currentAmount),
+    transactions: Array.isArray(g.transactions) ? g.transactions : [],
+    currency: g.currency || 'USD',
+    category: g.category || 'other',
+    deadline: g.deadline || null,
+    note: g.note || '',
+    // ទទួលតែ data URL នៃរូបភាព (ការពារតំណមិនទុកចិត្ត)
+    image: isImageDataUrl(g.image) ? g.image : null,
+  };
+}
 
 export function exportGoalsToFile(goals) {
   const data = {
@@ -29,27 +54,9 @@ export function parseBackupFile(text) {
     throw new Error('INVALID_BACKUP');
   }
 
-  const valid = goals.every(
-    (g) =>
-      g &&
-      typeof g.id === 'string' &&
-      typeof g.name === 'string' &&
-      typeof g.targetAmount === 'number' &&
-      typeof g.currentAmount === 'number'
-  );
-
-  if (!valid) {
+  if (!goals.every(isValidGoal)) {
     throw new Error('INVALID_BACKUP');
   }
 
-  return goals.map((g) => ({
-    ...g,
-    transactions: Array.isArray(g.transactions) ? g.transactions : [],
-    currency: g.currency || 'USD',
-    category: g.category || 'other',
-    deadline: g.deadline || null,
-    note: g.note || '',
-    // ទទួលតែ data URL នៃរូបភាព (ការពារតំណមិនទុកចិត្ត)
-    image: isImageDataUrl(g.image) ? g.image : null,
-  }));
+  return goals.map(normalizeGoal);
 }
