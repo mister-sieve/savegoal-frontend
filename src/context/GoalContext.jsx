@@ -7,20 +7,40 @@ import {
 } from 'react';
 import { generateId } from '../utils/id';
 import { purgeExpired } from '../utils/trash';
+import { isValidGoal, normalizeGoal } from '../utils/backup';
+import { convertAmount, roundMoney } from '../utils/currency';
+import { reportStorageError } from '../utils/storageError';
 
 const GoalContext = createContext(null);
 
 const GOALS_KEY = 'savegoal:goals';
 const TRASH_KEY = 'savegoal:trash';
+const CORRUPT_KEY = 'savegoal:goals:corrupt';
 const PURGE_INTERVAL_MS = 60 * 60 * 1000; // ពិនិត្យលុបរាល់ ១ ម៉ោង
 
+// ទិន្នន័យខូចទម្រង់ត្រូវចម្លងទុកសិន មុនពេល app សរសេរជាន់លើ
 function loadInitialGoals() {
+  let stored = null;
   try {
-    const stored = window.localStorage.getItem(GOALS_KEY);
-    return stored ? JSON.parse(stored) : [];
+    stored = window.localStorage.getItem(GOALS_KEY);
+    if (!stored) return [];
+    const parsed = JSON.parse(stored);
+    if (!Array.isArray(parsed)) throw new Error('INVALID_GOALS');
+    const valid = parsed.filter(isValidGoal);
+    if (valid.length < parsed.length) keepCorruptCopy(stored);
+    return valid.map(normalizeGoal);
   } catch (error) {
     console.error('Error reading goals from localStorage:', error);
+    if (stored) keepCorruptCopy(stored);
     return [];
+  }
+}
+
+function keepCorruptCopy(stored) {
+  try {
+    window.localStorage.setItem(CORRUPT_KEY, stored);
+  } catch (error) {
+    console.error('Error keeping a copy of corrupt goals:', error);
   }
 }
 
@@ -40,17 +60,25 @@ function loadInitialTrash() {
   }
 }
 
-function reportStorageError(error) {
-  const message =
-    error.name === 'QuotaExceededError'
-      ? 'ទំហំផ្ទុកទិន្នន័យពេញហើយ។ Goal ថ្មីៗអាចនឹងមិនរក្សាទុក។'
-      : 'មានបញ្ហាក្នុងការរក្សាទុកទិន្នន័យ។';
-  window.dispatchEvent(
-    new CustomEvent('savegoal:storage-error', { detail: message })
-  );
+// បើប្តូររូបិយប័ណ្ណ ត្រូវបម្លែងប្រាក់សន្សំ និង records ទាំងអស់តាម
+// (targetAmount ត្រូវបានបម្លែងក្នុង form រួចហើយ)
+function applyGoalUpdates(goal, updates) {
+  const from = goal.currency;
+  const to = updates.currency || from;
+  const updated = { ...goal, ...updates };
+  if (from === to) return updated;
+  return {
+    ...updated,
+    currentAmount: convertAmount(goal.currentAmount, from, to),
+    transactions: goal.transactions.map((tx) => ({
+      ...tx,
+      amount: convertAmount(tx.amount, from, to),
+    })),
+  };
 }
 
-function goalReducer(state, action) {
+// eslint-disable-next-line react-refresh/only-export-components
+export function goalReducer(state, action) {
   switch (action.type) {
     case 'ADD_GOAL': {
       return {
@@ -64,7 +92,7 @@ function goalReducer(state, action) {
         ...state,
         goals: state.goals.map((goal) =>
           goal.id === action.payload.id
-            ? { ...goal, ...action.payload.updates }
+            ? applyGoalUpdates(goal, action.payload.updates)
             : goal
         ),
       };
@@ -120,7 +148,9 @@ function goalReducer(state, action) {
           if (goal.id !== action.payload.goalId) return goal;
           return {
             ...goal,
-            currentAmount: goal.currentAmount + action.payload.amount,
+            currentAmount: roundMoney(
+              goal.currentAmount + action.payload.amount
+            ),
             transactions: [action.payload.transaction, ...goal.transactions],
           };
         }),
@@ -136,7 +166,7 @@ function goalReducer(state, action) {
             ...goal,
             currentAmount: Math.max(
               0,
-              goal.currentAmount - action.payload.amount
+              roundMoney(goal.currentAmount - action.payload.amount)
             ),
             transactions: [action.payload.transaction, ...goal.transactions],
           };
@@ -272,9 +302,7 @@ export function GoalProvider({ children }) {
     withdrawFromGoal,
   };
 
-  return (
-    <GoalContext.Provider value={value}>{children}</GoalContext.Provider>
-  );
+  return <GoalContext.Provider value={value}>{children}</GoalContext.Provider>;
 }
 
 // eslint-disable-next-line react-refresh/only-export-components
