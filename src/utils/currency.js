@@ -61,6 +61,22 @@ export function convertKhrToUsd(khrAmount) {
 }
 
 /**
+ * បម្លែងទឹកប្រាក់រវាងរូបិយប័ណ្ណពីរ
+ * ឧទាហរណ៍: convertAmount(300, 'USD', 'KHR') → 1230000
+ */
+export function convertAmount(amount, from, to) {
+  if (from === to) return amount;
+  return to === 'KHR' ? convertUsdToKhr(amount) : convertKhrToUsd(amount);
+}
+
+/**
+ * បង្គត់ត្រឹម 2 ខ្ទង់ ការពារកំហុសទសភាគ (0.7 + 0.1 = 0.7999999999999999)
+ */
+export function roundMoney(amount) {
+  return Math.round((amount + Number.EPSILON) * 100) / 100;
+}
+
+/**
  * ត្រឡប់តម្លៃប្តូររូបិយប័ណ្ណទៅជា string ដែលបង្ហាញបាន
  * ឧទាហរណ៍: getConvertedDisplay(500, 'USD') → "≈ 2,050,000 ៛"
  */

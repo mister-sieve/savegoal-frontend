@@ -1,3 +1,10 @@
+// ថ្ងៃនេះតាមម៉ោងក្នុងម៉ាស៊ីន (YYYY-MM-DD) មិនមែនម៉ោង UTC
+export function getTodayString(now = new Date()) {
+  const month = String(now.getMonth() + 1).padStart(2, '0');
+  const day = String(now.getDate()).padStart(2, '0');
+  return `${now.getFullYear()}-${month}-${day}`;
+}
+
 export function getDaysRemaining(deadline) {
   if (!deadline) return null;
 

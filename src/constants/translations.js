@@ -94,6 +94,23 @@ export const translations = {
       errorAmount: 'Amount must be greater than 0',
       errorInsufficient: 'Withdrawal exceeds available balance',
     },
+    detail: {
+      tabGoal: 'GOAL',
+      tabRecords: 'RECORDS',
+      saved: 'Saved',
+      remaining: 'Remaining',
+      goal: 'Goal',
+      addSaving: 'Add saving',
+      targetOn: (date) => `Target on ${date}`,
+      noTarget: 'No target date',
+      setTargetHint: 'Edit the goal to set a target date',
+      overdue: (days) => `${days} Days Overdue`,
+      daysToGo: (days) => `${days} Days To Go`,
+      monthsToGo: (months, days) => `${months} Months ${days} Days To Go`,
+      perDay: 'Daily',
+      perWeek: 'Weekly',
+      perMonth: 'Monthly',
+    },
     history: {
       title: 'Transaction History',
       empty: 'No transactions yet',
@@ -166,6 +183,9 @@ export const translations = {
       trashEmptied: 'Trash emptied',
       deposited: (amt) => `Deposited ${amt}`,
       withdrawn: (amt) => `Withdrawn ${amt}`,
+      storageFull:
+        'Storage is full. This change was not saved. Delete some old goals or images.',
+      storageError: 'Could not save your data.',
     },
     theme: {
       toLight: 'Switch to Light mode',
@@ -200,8 +220,7 @@ export const translations = {
       exportDone: 'បាននាំចេញទិន្នន័យបម្រុង',
       importDone: (n) => `បានស្ដារ ${n} Goal`,
       importError: 'ឯកសារបម្រុងមិនត្រឹមត្រូវ',
-      importConfirm:
-        'ការនាំចូលនឹងជំនួស Goal បច្ចុប្បន្នទាំងអស់។ តើបន្តទេ?',
+      importConfirm: 'ការនាំចូលនឹងជំនួស Goal បច្ចុប្បន្នទាំងអស់។ តើបន្តទេ?',
     },
     goalsPage: {
       title: 'Goals',
@@ -272,6 +291,23 @@ export const translations = {
       errorAmount: 'ចំនួនប្រាក់ត្រូវធំជាង 0',
       errorInsufficient: 'ចំនួនដកលើសពីទឹកប្រាក់ដែលមាន',
     },
+    detail: {
+      tabGoal: 'គោលដៅ',
+      tabRecords: 'កំណត់ត្រា',
+      saved: 'បានសន្សំ',
+      remaining: 'នៅសល់',
+      goal: 'គោលដៅ',
+      addSaving: 'បញ្ចូលប្រាក់សន្សំ',
+      targetOn: (date) => `គោលដៅនៅ ${date}`,
+      noTarget: 'មិនទាន់កំណត់កាលបរិច្ឆេទ',
+      setTargetHint: 'កែ Goal ដើម្បីកំណត់កាលបរិច្ឆេទគោលដៅ',
+      overdue: (days) => `ហួសកាលកំណត់ ${days} ថ្ងៃ`,
+      daysToGo: (days) => `នៅសល់ ${days} ថ្ងៃ`,
+      monthsToGo: (months, days) => `នៅសល់ ${months} ខែ ${days} ថ្ងៃ`,
+      perDay: 'ប្រចាំថ្ងៃ',
+      perWeek: 'ប្រចាំសប្តាហ៍',
+      perMonth: 'ប្រចាំខែ',
+    },
     history: {
       title: 'ប្រវត្តិប្រតិបត្តិការ',
       empty: 'មិនទាន់មានប្រតិបត្តិការទេ',
@@ -297,8 +333,7 @@ export const translations = {
     },
     trash: {
       title: 'ធុងសម្រាម',
-      retentionNote:
-        'Goal ដែលបានលុបនឹងត្រូវរក្សាទុក ៣០ ថ្ងៃ រួចលុបចោលរហូត។',
+      retentionNote: 'Goal ដែលបានលុបនឹងត្រូវរក្សាទុក ៣០ ថ្ងៃ រួចលុបចោលរហូត។',
       emptyTitle: 'ធុងសម្រាមទទេ',
       emptyDescription: 'Goal ដែលអ្នកលុបនឹងមកនៅទីនេះរយៈពេល ៣០ ថ្ងៃ',
       restore: 'ស្ដារវិញ',
@@ -344,6 +379,9 @@ export const translations = {
       trashEmptied: 'បានចាក់ធុងសម្រាមឱ្យទទេ',
       deposited: (amt) => `បានបញ្ចូលប្រាក់ ${amt}`,
       withdrawn: (amt) => `បានដកប្រាក់ ${amt}`,
+      storageFull:
+        'ទំហំផ្ទុកពេញហើយ ការកែប្រែនេះមិនបានរក្សាទុកទេ។ សូមលុប Goal ឬរូបភាពចាស់ៗខ្លះ។',
+      storageError: 'មានបញ្ហាក្នុងការរក្សាទុកទិន្នន័យ។',
     },
     theme: {
       toLight: 'ប្តូរទៅ Light mode',
