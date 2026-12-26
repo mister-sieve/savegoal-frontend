@@ -26,11 +26,12 @@
 - **រូបភាព Goal**: ចុច ឬអូសទម្លាក់រូប (JPG, PNG, WEBP, GIF ≤ 10 MB) កាត់ជាការ៉េ និងបង្រួមដោយស្វ័យប្រវត្តិ
 - **Search + Sort**: ស្វែងរកតាមឈ្មោះ និងតម្រៀបតាម deadline ឬភាគរយ
 - **Deposit / Withdraw**: បញ្ចូល ឬដកប្រាក់ មាន Validation, note និង Confetti ពេលសម្រេច 100%
-- **ប្តូររូបិយប័ណ្ណ**: USD ↔ KHR (1 USD = 4,100 KHR) បង្ហាញតម្លៃប្តូរភ្លាមៗពេលបញ្ចូលលេខ
-- **ទំព័រលម្អិត Goal**: Circular progress 270°, Countdown, ចំនួនត្រូវសន្សំ Daily / Weekly / Monthly និង tab RECORDS
+- **ប្តូររូបិយប័ណ្ណ**: USD ↔ KHR (1 USD = 4,100 KHR) បង្ហាញតម្លៃប្តូរភ្លាមៗពេលបញ្ចូលលេខ ហើយបម្លែងប្រាក់សន្សំ និងកំណត់ត្រាទាំងអស់ពេលប្តូររូបិយប័ណ្ណរបស់ Goal
+- **ទំព័រលម្អិត Goal**: Circular progress 270°, Countdown, Note, ចំនួនត្រូវសន្សំប្រចាំថ្ងៃ / សប្តាហ៍ / ខែ និង tab **កំណត់ត្រា** (Records) ដែលបង្ហាញ note នៃប្រតិបត្តិការនីមួយៗ
 - **Statistics**: Overall progress, KPI ៤, Needs attention, ចំណាត់ថ្នាក់ Goal, Bar chart ៦ ខែ, Donut chart តាមប្រភេទ និង Recent activity
 - **ធុងសម្រាម (Trash)**: Goal ដែលលុបរក្សាទុក ៣០ ថ្ងៃ អាច Restore បាន ហើយលុបចោលដោយស្វ័យប្រវត្តិពេលផុតកំណត់
 - **Backup**: Export / Import ទិន្នន័យជា file `.json` មានការត្រួតពិនិត្យទម្រង់
+- **ការពារទិន្នន័យ**: ប្រាប់ភ្លាមពេល `localStorage` ពេញ និងចម្លងទិន្នន័យខូចទម្រង់ទុកដោយស្វ័យប្រវត្តិ
 - **UI ទំនើប**: Side Drawer, ប៊ូតុង `+` (FAB), Form បែប Outlined, Dark / Light mode និង Animation រលូន
 - **Responsive**: ពេញលេញ គ្រប់ទំហំអេក្រង់ (Mobile / Tablet / Desktop) មាន Error Boundary និង Empty States
 
@@ -55,13 +56,14 @@ savegoal/
 │   │   └── TrashPage.jsx        → ធុងសម្រាម: Restore / លុបចោលរហូត
 │   ├── utils/
 │   │   ├── goalStatus.js        → Progress, completion, saving pace
-│   │   ├── currency.js          → USD / KHR formatting និង conversion
-│   │   ├── date.js              → គណនា Deadline
+│   │   ├── currency.js          → USD / KHR formatting, conversion និងបង្គត់លេខ
+│   │   ├── date.js              → ថ្ងៃនេះតាមម៉ោងម៉ាស៊ីន និងគណនា Deadline
 │   │   ├── sortGoals.js         → Search និង sort
 │   │   ├── dashboardStats.js    → គណនាស្ថិតិ
 │   │   ├── trash.js             → ច្បាប់រក្សាទុក ៣០ ថ្ងៃ និង purge
 │   │   ├── image.js             → ពិនិត្យ, កាត់, បង្រួមរូបភាព
-│   │   ├── backup.js            → Export / Import JSON
+│   │   ├── backup.js            → Export / Import JSON និងពិនិត្យទម្រង់ Goal
+│   │   ├── storageError.js      → ជូនដំណឹងពេលរក្សាទុកមិនបាន
 │   │   ├── confetti.js
 │   │   └── id.js
 │   ├── constants/               → categories, colors, translations (EN / KH)
@@ -102,6 +104,23 @@ savegoal/
 
 ---
 
+## 💾 Data & Storage
+
+- ទិន្នន័យទាំងអស់រក្សាក្នុង `localStorage` របស់ browser (គ្មាន server) ដូច្នេះគួរ **Export** backup ជាប្រចាំ
+
+| Key                      | រក្សាទុក                             |
+| ------------------------ | ------------------------------------ |
+| `savegoal:goals`         | Goal និងកំណត់ត្រាទាំងអស់             |
+| `savegoal:trash`         | Goal ក្នុងធុងសម្រាម                  |
+| `savegoal:language`      | ភាសាដែលបានជ្រើស                      |
+| `theme`                  | Dark / Light mode                    |
+| `savegoal:goals:corrupt` | ច្បាប់ចម្លងទិន្នន័យខូចទម្រង់ (បើមាន) |
+
+- Backup រក្សាតែ Goal មិនរួមបញ្ចូលធុងសម្រាមទេ ហើយ **Import ជំនួស** Goal បច្ចុប្បន្នទាំងអស់
+- អត្រាប្តូរប្រាក់កែបាននៅ `EXCHANGE_RATE_USD_TO_KHR` ក្នុង `src/utils/currency.js`
+
+---
+
 ## 🚀 How to Run
 
 1. Clone ឬ Download Repository:
@@ -124,11 +143,12 @@ savegoal/
 **Scripts ផ្សេងទៀត**
 
 ```bash
-npm run build      # Build production
-npm run preview    # មើល production build
-npm run lint       # ពិនិត្យកូដជាមួយ ESLint
-npm run format     # រៀបកូដជាមួយ Prettier
-npm run test       # រត់ unit tests (Vitest)
+npm run build         # Build production
+npm run preview       # មើល production build
+npm run lint          # ពិនិត្យកូដជាមួយ ESLint
+npm run format        # រៀបកូដជាមួយ Prettier
+npm run format:check  # ពិនិត្យទម្រង់កូដ
+npm run test          # រត់ unit tests (Vitest)
 ```
 
 ---
