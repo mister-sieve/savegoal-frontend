@@ -35,9 +35,7 @@ export function sortGoals(goals, sortBy) {
 
     case 'newest':
     default: {
-      return copy.sort(
-        (a, b) => new Date(b.createdAt) - new Date(a.createdAt)
-      );
+      return copy.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
     }
   }
 }

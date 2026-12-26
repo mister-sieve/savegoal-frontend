@@ -18,9 +18,7 @@ function Header({ title, onMenu }) {
           <Menu className="h-6 w-6" />
         </button>
 
-        <h1 className="truncate text-center text-xl text-amber-400">
-          {title}
-        </h1>
+        <h1 className="truncate text-center text-xl text-amber-400">{title}</h1>
 
         <button
           type="button"

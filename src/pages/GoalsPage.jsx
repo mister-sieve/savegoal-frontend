@@ -100,10 +100,7 @@ function GoalsPage() {
         </ul>
       )}
 
-      <AddFab
-        onClick={() => setShowForm(true)}
-        label={t.goalsPage.addGoal}
-      />
+      <AddFab onClick={() => setShowForm(true)} label={t.goalsPage.addGoal} />
 
       <AnimatePresence>
         {showForm && (

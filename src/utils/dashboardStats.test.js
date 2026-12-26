@@ -174,15 +174,30 @@ describe('getRecentTransactions', () => {
         id: 'g1',
         name: 'One',
         transactions: [
-          { id: 'a', type: 'deposit', amount: 10, date: '2026-10-01T10:00:00Z' },
-          { id: 'b', type: 'deposit', amount: 20, date: '2026-10-03T10:00:00Z' },
+          {
+            id: 'a',
+            type: 'deposit',
+            amount: 10,
+            date: '2026-10-01T10:00:00Z',
+          },
+          {
+            id: 'b',
+            type: 'deposit',
+            amount: 20,
+            date: '2026-10-03T10:00:00Z',
+          },
         ],
       }),
       makeGoal({
         id: 'g2',
         name: 'Two',
         transactions: [
-          { id: 'c', type: 'withdraw', amount: 5, date: '2026-10-02T10:00:00Z' },
+          {
+            id: 'c',
+            type: 'withdraw',
+            amount: 5,
+            date: '2026-10-02T10:00:00Z',
+          },
         ],
       }),
     ];

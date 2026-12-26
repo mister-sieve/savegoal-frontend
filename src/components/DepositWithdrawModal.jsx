@@ -52,7 +52,8 @@ function DepositWithdrawModal({ goal, onDeposit, onWithdraw, onClose }) {
       </div>
 
       <p className="mb-4 text-sm text-slate-500 dark:text-slate-400">
-        {t.transaction.current}: {formatCurrency(goal.currentAmount, goal.currency)} /{' '}
+        {t.transaction.current}:{' '}
+        {formatCurrency(goal.currentAmount, goal.currency)} /{' '}
         {formatCurrency(goal.targetAmount, goal.currency)}
       </p>
 
@@ -148,7 +149,9 @@ function DepositWithdrawModal({ goal, onDeposit, onWithdraw, onClose }) {
                 : 'bg-red-600 hover:bg-red-700 focus-visible:ring-red-500'
             }`}
           >
-            {mode === 'deposit' ? t.transaction.deposit : t.transaction.withdraw}
+            {mode === 'deposit'
+              ? t.transaction.deposit
+              : t.transaction.withdraw}
           </button>
         </div>
       </form>
